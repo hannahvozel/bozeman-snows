@@ -16,8 +16,8 @@ import pandas as pd
 import geopandas as gpd
 import json
 import xarray as xr
-from config.station_config import TRIPLETS, ELEMENTS, DURATION, HUC8S
-from datetime import date, datetime, timezone
+from config.station_config import TRIPLETS, ELEMENTS, DURATION, HUC8S, LOOKBACK_DAYS
+from datetime import date, datetime, timezone, timedelta
 
 # Get start of this current water year
 def get_this_water_year(today=None):
@@ -32,12 +32,18 @@ def get_this_water_year(today=None):
 # Get:
 # XARRAY for desired stations and elements
 def fetch_my_snotels():
+    if DURATION == "HOURLY":
+        start = (date.today() - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    else:
+        start = get_this_water_year()
     ds = sp.fetch_snotel(
     stations=TRIPLETS,
     elements=ELEMENTS,
     duration=DURATION,
-    start_date=get_this_water_year(),
-    end_date=date.today().isoformat()
+    start_date=start,
+    # AWDB treats a date-only endDate as 00:00 that day, so ask for tomorrow
+    # to include every hour reported so far today.
+    end_date=(date.today() + timedelta(days=1)).isoformat()
     )
     return ds
 
@@ -68,7 +74,7 @@ if __name__ == "__main__":
     ds = fetch_my_snotels()
     gdf = get_my_stations()
     write_latest(ds, gdf)
-    print(f"Wrote {ds.sizes['time']} days for {ds.sizes['station']} stations to latest/")
+    print(f"Wrote {ds.sizes['time']} {DURATION.lower()} steps for {ds.sizes['station']} stations to latest/")
 
     # for t in TRIPLETS:
     #     for el in ELEMENTS:
