@@ -26,7 +26,10 @@ ELEMENTS = [
  ]
 
 # Desired Duration
-DURATION = "DAILY" # Can also be DAILY, HOURLY, SEMIMONTHLY, MONTHLY, CALENDAR_YEAR, WATER_YEAR
+DURATION = "HOURLY" # Can also be DAILY, HOURLY, SEMIMONTHLY, MONTHLY, CALENDAR_YEAR, WATER_YEAR
+
+# How many days of data to display (relevant for hourly cadence)
+LOOKBACK_DAYS = 10
 
 # Hydrologic Unit Codes (TBD if needed)
 HUC8S = [
