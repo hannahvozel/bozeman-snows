@@ -171,7 +171,7 @@ function showStation(props, snotelRows) {
 
   const first = rows[0];                    // Oct 1
   const latest = rows[rows.length - 1];     // most recent day 
-  const dayBefore = rows[rows.length - 2];
+  const dayBefore = rows[Math.max(0, rows.length - 25)];   // 24 hourly steps back
 
   const precip24 = Math.max(0, latest.PREC - dayBefore.PREC);
   const precipWY = latest.PREC - first.PREC;
@@ -179,19 +179,21 @@ function showStation(props, snotelRows) {
   document.getElementById("station-name").textContent =
     `${props.name} (${props.elevation} ft)`;
 
+  /* For now, last 10 days precip will need update manually if reverting back to daily data */
   document.getElementById("current").innerHTML = `
-    <p>As of ${latest.time.slice(0, 10)}</p>
+    <p>As of ${latest.time.slice(0, 16).replace("T", " ")}</p>
     <ul>
-      <li>Snow depth: ${latest.SNWD} in</li>
-      <li>SWE: ${latest.WTEQ} in</li>
-      <li>Avg temp: ${latest.TAVG ?? "no data"} °F</li>
+      <li>Snow depth: ${rows.findLast(r => r.SNWD != null).SNWD} in</li>
+      <li>SWE: ${rows.findLast(r => r.WTEQ != null).WTEQ} in</li>
+      <li>Avg temp: ${rows.findLast(r => r.TAVG != null).TAVG ?? "no data"} °F</li>
       <li>Precip, last 24 h: ${precip24.toFixed(1)} in</li>
-      <li>Precip since Oct 1: ${precipWY.toFixed(1)} in</li>
+      <li>Precip, last 10 days: ${precipWY.toFixed(1)} in</li>
     </ul>`;
 
   const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
 
   /* Snow depth chart */
+  /* For now, last 10 days precip will need update manually if reverting back to daily data */
   Plotly.newPlot("precip-chart", [{
     x: rows.map(row => row.time),
     y: rows.map(row => row.SNWD),
@@ -201,7 +203,7 @@ function showStation(props, snotelRows) {
   }], {
     font: { family: "Barlow, sans-serif", color: ink },
     title: {
-      text: "Snow Depth, Since October 1st",
+      text: "Snow Depth, Last 10 Days",
       font: { family: "Iceland, sans-serif", size: 24 },
       x: 0.5,
       xanchor: "center"
